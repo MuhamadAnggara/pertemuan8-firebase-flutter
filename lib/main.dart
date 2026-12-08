@@ -1,18 +1,23 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:login_firebase/firebase_options.dart';
-import 'login_screen.dart';
-import 'user_info_screen.dart';
+import 'package:login_firebase/login_screen.dart';
+import 'package:login_firebase/notification_service.dart';
+import 'package:login_firebase/screens/dashboard_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-    runApp(const MyApp());
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
+  runApp(const MyApp());
+
+  await NotificationService.init();
 }
 
 class MyApp extends StatelessWidget {
@@ -21,9 +26,11 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'firebase Auth',
+      title: 'Firebase Auth Demo',
+      navigatorKey: navigatorKey,
       theme: ThemeData(
         primarySwatch: Colors.blue,
+        useMaterial3: true,
       ),
       home: const AuthWrapper(),
     );
@@ -38,17 +45,21 @@ class AuthWrapper extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
-        
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(child: CircularProgressIndicator(),),
+            body: Center(child: CircularProgressIndicator()),
           );
         }
-        if (snapshot. hasData) {
-          return UserInfoScreen(user: snapshot.data!);
+
+        if (snapshot.hasData) {
+          return DashboardScreen(
+            key: ValueKey(snapshot.data!.uid),
+            user: snapshot.data!,
+          );
         }
+
         return const LoginScreen();
-      }, 
+      },
     );
   }
 }
