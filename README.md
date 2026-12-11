@@ -133,3 +133,13 @@ Pengujian dilakukan dengan membagikan file **`app-release.apk`** (Release v2) ke
 | Bukti 1 | Bukti 2 |
 | :---: | :---: |
 | <img src="screenshots/Raply1.png" width="230" alt="Rafly 1" /> | <img src="screenshots/Rafly2.png" width="230" alt="Rafly 2" /> |
+
+---
+
+## 🌐 Bukti Web Admin (Data User & Riwayat Notifikasi Dibaca)
+
+Bukti dari panel **Web Admin Notifikasi Cihuyy** bahwa ke-6 akun teman kelas telah terdaftar bersama device FCM aktif, serta notifikasi yang dikirim berhasil **diterima dan dibaca (`1/1`)** oleh masing-masing pengguna.
+
+| Data User & Device Aktif | Riwayat Pengiriman & Status Dibaca |
+| :---: | :---: |
+| <img src="screenshots/web_users.png" width="420" alt="Web Admin Data User" /> | <img src="screenshots/web_riwayat.png" width="420" alt="Web Admin Riwayat Dibaca" /> |
