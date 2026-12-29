@@ -1,6 +1,6 @@
-# 📱 Aplikasi Mobile — Firebase Auth, FCM Push Notification & Integrasi REST API
+# 📱 Aplikasi Mobile — Firebase Auth, FCM Push Notification, REST API & Fitur Chat
 
-Aplikasi mobile Flutter yang mengintegrasikan **Firebase Authentication**, **Firebase Cloud Messaging (FCM)**, serta **Backend REST API (Python Flask + MySQL)** melalui panel admin **Notifikasi Cihuyy**.
+Aplikasi mobile Flutter bertema hijau ala WhatsApp yang mengintegrasikan **Firebase Authentication**, **Firebase Cloud Messaging (FCM)**, **Backend REST API (Python Flask + MySQL)** melalui panel admin **Notifikasi Cihuyy**, serta **Fitur Chat Real-Time**.
 
 ---
 
@@ -13,7 +13,8 @@ Aplikasi mobile Flutter yang mengintegrasikan **Firebase Authentication**, **Fir
 | **Kelas** | `TI24PSE1` |
 | **Program Studi** | Teknik Informatika (Angkatan 2024) |
 | **Repository Backend** | [Latihan-010-Aplikasi-Mobile (Notifikasi Cihuyy)](https://github.com/MuhamadAnggara/Latihan-010-Aplikasi-Mobile) |
-| **Release APK** | [Download `app-release.apk` (Release v2)](https://github.com/MuhamadAnggara/pertemuan8-firebase-flutter/releases/tag/v2) |
+| **Release APK Terbaru** | [Download `app-release.apk` (Release v3 — Latest)](https://github.com/MuhamadAnggara/pertemuan8-firebase-flutter/releases/tag/v3) |
+| **Release Sebelumnya** | [Release v2 (Integrasi REST API & Notifikasi)](https://github.com/MuhamadAnggara/pertemuan8-firebase-flutter/releases/tag/v2) |
 
 ---
 
@@ -24,28 +25,31 @@ Aplikasi mobile Flutter yang mengintegrasikan **Firebase Authentication**, **Fir
 - Dilengkapi validasi input form dan penanganan pesan error autentikasi secara informatif.
 - Setelah login berhasil, aplikasi mengambil **Firebase ID Token** yang dikirim secara otomatis sebagai `Authorization: Bearer <token>` pada setiap permintaan ke REST API backend untuk verifikasi keamanan.
 
-### 2. Halaman Dashboard Pengguna
-- Menampilkan ringkasan identitas mahasiswa yang dimuat langsung dari database MySQL melalui endpoint `GET /api/me` (Nama, Email, NIM, Program Studi, Angkatan, No. HP, dan Role).
-- Secara otomatis mendaftarkan **FCM Token** perangkat ke backend (`POST /api/devices`) sehingga perangkat langsung muncul sebagai device aktif di Web Admin **Notifikasi Cihuyy**.
-- Menyediakan navigasi cepat ke menu **Ubah Profil**, **Kotak Masuk** (lengkap dengan badge indikator jumlah pesan belum dibaca), serta informasi teknis **FCM Token**.
+### 2. Halaman Dashboard Pengguna (Tampilan Baru — Release v3)
+- Menggunakan tema hijau global ala WhatsApp (`ThemeData`) dengan **sapaan pengguna**, **kartu Chat** (+ badge pesan belum dibaca), kartu **Statistik** (pesan & notifikasi baru), **Aktivitas Terbaru** (gabungan chat + notifikasi yang bisa langsung diketuk), serta **Aksi Cepat** (*Ubah Profil*, *Kotak Masuk*, *Chat Baru*, *Tandai Dibaca*).
+- Secara otomatis menyinkronkan profil (`POST /api/me/login`) dan mendaftarkan **FCM Token** perangkat ke backend (`POST /api/me/devices`).
+- Menu **Info (`ⓘ`)** di AppBar menyimpan ringkasan akun, informasi teknis **FCM Token**, serta tombol **Logout**.
 
-### 3. Halaman Ubah Profil (`ProfileScreen`)
-- Memungkinkan pengguna memperbarui data profil pribadi (Nama, NIM, Program Studi, Angkatan, No. HP) langsung dari aplikasi mobile.
-- Perubahan dikirim melalui endpoint `PUT /api/me` dan tersimpan secara real-time di database backend.
+### 3. Fitur Chat Real-Time ala WhatsApp (Release v3)
+- **Daftar Percakapan (`ChatListScreen`):** Menampilkan daftar obrolan aktif, pesan terakhir, status centang, waktu, badge belum dibaca, pull-to-refresh, serta fitur **pencarian lokal** nama/isi pesan.
+- **Pilih Kontak (`ContactsScreen`):** Menampilkan daftar user aktif selain diri sendiri (`GET /api/me/contacts`) dengan pencarian *debounce* 400 ms dan memulai/membuka obrolan (`POST /api/me/chats`).
+- **Ruang Chat (`ChatRoomScreen`):**
+  - Latar ruang chat bermotif kampus (`ChatBackground`) dan gelembung pesan berekor (`BubblePainter`) menggunakan `CustomPainter`.
+  - **Optimistic UI & Idempotensi (`client_id`):** Pesan langsung tampil (`🕓`) dan aman dikirim ulang (`⚠️`) tanpa duplikasi di server.
+  - **Status Centang Otomatis:** `✓` (terkirim ke server), `✓✓` abu-abu (sampai di HP penerima), dan `✓✓` biru (dibaca penerima melalui `PATCH /api/me/chats/<id>/read` + push data-only `chat_read`).
+  - **Real-Time Hybrid:** Kombinasi **FCM Push Notification** + **Polling 5 detik** (`?after_id=`) serta pagination scroll ke atas (`?before_id=`).
+  - **Status Online & Tombol Telepon:** Menampilkan status **`Online`** atau **`terakhir dilihat ...`** dari `users.last_seen_at`, info kontak, dan tombol telepon menggunakan `url_launcher` (`tel:`).
 
-### 4. Kotak Masuk & Tracking Status Dibaca (`InboxScreen`)
-- Menampilkan seluruh riwayat notifikasi yang pernah dikirim oleh admin melalui endpoint `GET /api/notifications`.
-- Setiap kali pengguna mengetuk notifikasi (baik dari tray HP maupun dari Kotak Masuk), aplikasi membuka halaman detail pesan dan memanggil `PATCH /api/notifications/<id>/read` sehingga counter status **dibaca** pada halaman **Riwayat** di Web Admin otomatis bertambah.
+### 4. Halaman Ubah Profil (`ProfileScreen`)
+- Memungkinkan pengguna memperbarui data profil pribadi (Nama, NIM, Program Studi, Angkatan, No. HP) langsung dari aplikasi mobile melalui endpoint `PUT /api/me`.
 
-### 5. Push Notification 3 Skenario (`NotificationService`)
+### 5. Kotak Masuk & Tracking Status Dibaca (`InboxScreen`)
+- Menampilkan seluruh riwayat notifikasi dari server (`GET /api/me/notifications`).
+- Saat notifikasi diketuk, aplikasi membuka detail pesan dan memanggil `PATCH /api/me/notifications/<id>/read` sehingga counter status **dibaca** pada halaman **Riwayat** di Web Admin otomatis bertambah.
+
+### 6. Push Notification 3 Skenario (`NotificationService`)
 - Menggunakan `firebase_messaging` dan `flutter_local_notifications` dengan channel prioritas tinggi (`high_importance_channel`).
-- Mendukung penerimaan notifikasi pada 3 kondisi aplikasi:
-  - **Foreground** (aplikasi sedang dibuka): ditampilkan sebagai heads-up notification lokal.
-  - **Background** (aplikasi di-minimize): tampil di notification tray Android dan membuka detail saat diketuk.
-  - **Terminated** (aplikasi ditutup total): tetap diterima oleh sistem Android dan langsung menuju halaman detail saat notifikasi diklik.
-
-### 6. Koneksi Backend REST API & ngrok
-- Terhubung ke backend Flask (`notification_api`) menggunakan `ApiService` (`lib/api/api_service.dart`) melalui domain publik **ngrok** agar aplikasi dapat diuji secara langsung oleh perangkat lain di jaringan internet yang berbeda.
+- Mendukung kondisi **Foreground**, **Background**, dan **Terminated**: notifikasi biasa membuka `NotificationDetailScreen`, sedangkan notifikasi chat (`type: "chat"`) langsung membuka `ChatRoomScreen` (tanpa pop-up jika ruang chat tersebut sedang aktif dibuka).
 
 ---
 
@@ -53,28 +57,41 @@ Aplikasi mobile Flutter yang mengintegrasikan **Firebase Authentication**, **Fir
 
 ```text
 login_firebase/
-├── android/                          # Konfigurasi Android (minSdk 24, FCM channel, permissions)
+├── android/                            # Konfigurasi Android (minSdk 24, FCM channel, queries tel:)
 ├── lib/
 │   ├── api/
-│   │   ├── api_config.dart           # Konfigurasi base URL REST API
-│   │   └── api_service.dart          # HTTP client + Bearer Token Firebase
+│   │   ├── api_config.dart             # Konfigurasi base URL REST API
+│   │   └── api_service.dart            # HTTP client + Bearer Token (Profil, Notif, & Chat)
 │   ├── models/
-│   │   ├── app_notification.dart     # Model data notifikasi & status dibaca
-│   │   └── user_profile.dart         # Model data profil pengguna
+│   │   ├── activity.dart               # Model Aktivitas Terbaru (gabungan chat + notifikasi)
+│   │   ├── app_notification.dart       # Model data notifikasi & status dibaca
+│   │   ├── chat.dart                   # Model ChatUser, ChatMessage, Conversation, & centang
+│   │   └── user_profile.dart           # Model data profil pengguna
 │   ├── screens/
-│   │   ├── dashboard_screen.dart     # Halaman utama (ringkasan profil & menu)
-│   │   ├── inbox_screen.dart         # Halaman kotak masuk notifikasi
-│   │   └── profile_screen.dart       # Halaman edit profil mahasiswa
-│   ├── fcm_token_card.dart           # Kartu tampilan & salin FCM Token
-│   ├── firebase_options.dart         # Konfigurasi Firebase project
-│   ├── main.dart                     # Entry point aplikasi & halaman Login
+│   │   ├── chat_list_screen.dart       # Daftar percakapan + pencarian lokal
+│   │   ├── chat_room_screen.dart       # Ruang chat + status online + tombol telepon
+│   │   ├── contacts_screen.dart        # Cari kontak & mulai chat baru
+│   │   ├── dashboard_screen.dart       # Halaman utama (Dashboard ala WhatsApp)
+│   │   ├── inbox_screen.dart           # Halaman kotak masuk notifikasi
+│   │   └── profile_screen.dart         # Halaman edit profil mahasiswa
+│   ├── utils/
+│   │   └── chat_format.dart            # Format jam, tanggal Indonesia, & status online
+│   ├── widgets/
+│   │   ├── chat_background.dart        # Latar ruang chat bermotif (CustomPainter)
+│   │   ├── chat_widgets.dart           # Warna, avatar pastel, centang, & gelembung berekor
+│   │   └── dashboard_widgets.dart      # Komponen kartu, statistik, & aksi cepat Dashboard
+│   ├── fcm_token_card.dart             # Kartu tampilan & salin FCM Token
+│   ├── firebase_options.dart           # Konfigurasi Firebase project
+│   ├── login_screen.dart               # Halaman Login Firebase Auth
+│   ├── main.dart                       # Entry point aplikasi & tema hijau global
 │   ├── notification_detail_screen.dart # Halaman detail pesan & payload notifikasi
-│   ├── notification_service.dart     # Handler FCM Foreground/Background/Terminated
-│   └── user_info_screen.dart         # Tampilan info pengguna & token
-├── screenshots/                      # Dokumentasi bukti pengujian multi-device
+│   ├── notification_service.dart       # Handler FCM 3 skenario & routing notifikasi chat
+│   └── user_info_screen.dart           # Tampilan info pengguna & token
+├── screenshots/                        # Dokumentasi bukti pengujian multi-device & Web Admin
 ├── test/
-│   └── widget_test.dart              # Unit/widget test
-└── pubspec.yaml                      # Daftar dependensi Flutter
+│   ├── chat_test.dart                  # 11 unit & widget test fitur chat
+│   └── widget_test.dart                # Unit test model profil & notifikasi
+└── pubspec.yaml                        # Daftar dependensi Flutter
 ```
 
 ---
@@ -85,24 +102,26 @@ login_firebase/
 - `firebase_core` & `firebase_auth`
 - `firebase_messaging` & `flutter_local_notifications`
 - `http`
+- `url_launcher`
 
-### Menjalankan Aplikasi (Development)
+### Menjalankan Aplikasi & Test
 ```bash
 flutter pub get
+flutter test
 flutter run
 ```
 
-### Build Release APK
+### Build & Download Release APK
 ```bash
 flutter build apk --release
 ```
-Hasil build APK tersimpan di `build/app/outputs/flutter-apk/app-release.apk` dan telah dipublikasikan pada halaman **[GitHub Releases v2](https://github.com/MuhamadAnggara/pertemuan8-firebase-flutter/releases/tag/v2)**.
+Hasil build APK tersimpan di `build/app/outputs/flutter-apk/app-release.apk` dan telah dipublikasikan pada halaman **[GitHub Releases v3 (Latest)](https://github.com/MuhamadAnggara/pertemuan8-firebase-flutter/releases/tag/v3)**.
 
 ---
 
 ## 📸 Bukti Pengujian Multi-Device (6 Perangkat Teman Kelas)
 
-Pengujian dilakukan dengan membagikan file **`app-release.apk`** (Release v2) kepada **6 rekan kelas** untuk melakukan login, memperbarui profil, menerima notifikasi push dari Web Admin **Notifikasi Cihuyy**, serta membuka pesan agar status terbaca tercatat di server.
+Pengujian dilakukan dengan membagikan file **`app-release.apk`** kepada **6 rekan kelas** untuk melakukan login, memperbarui profil, menerima notifikasi push dari Web Admin **Notifikasi Cihuyy**, serta membuka pesan agar status terbaca tercatat di server.
 
 ### Device 1 — Azriel
 | Bukti 1 | Bukti 2 |
@@ -146,4 +165,4 @@ Bukti dari panel **Web Admin Notifikasi Cihuyy** bahwa ke-6 akun teman kelas tel
 | <img src="screenshots/Datauser1.png" width="420" alt="Web Admin Data User 1" /> | <img src="screenshots/Datauser2.png" width="420" alt="Web Admin Data User 2" /> |
 
 ### Riwayat Pengiriman & Status Dibaca
-<img src="screenshots/Riwayat.png" width="780" alt="Web Admin Riwayat Notifikasi Dibaca" />
+<img src="screenshots/riwayat.png" width="780" alt="Web Admin Riwayat Notifikasi Dibaca" />
